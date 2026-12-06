@@ -1,0 +1,13 @@
+{
+  "modId": "translucent-windows",
+  "modAdi": "Translucent Windows",
+  "aciklama": "Tüm Win32 pencerelerine Bloom mavisi tonlu bulanık arka plan.",
+  "ayarlar": {
+    "RenderingMod.ThemeBackground": true,
+    "RenderingMod.SysColors": false,
+    "RenderingMod.AccentColorControls": true,
+    "BackgroundEffects.type": "acrylicblur",
+    "BackgroundEffects.AccentBlurBehind": "3A0B1E4D",
+    "FlyoutsEffects": true
+  }
+}

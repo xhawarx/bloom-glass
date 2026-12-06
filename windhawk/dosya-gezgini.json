@@ -1,0 +1,10 @@
+{
+  "modId": "windows-11-file-explorer-styler",
+  "modAdi": "Windows 11 File Explorer Styler",
+  "aciklama": "Dosya Gezgini'nin tamamı akrilik cam; mod içindeki Translucent Explorer11 teması temel alınır.",
+  "ayarlar": {
+    "theme": "Translucent Explorer11",
+    "backgroundTranslucentEffect": "acrylic",
+    "backgroundTranslucentEffectRegion": ""
+  }
+}

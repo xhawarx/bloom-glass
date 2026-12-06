@@ -1,0 +1,23 @@
+; Bloom Glass — Windows 11 teması
+; Koyu mod, Bloom duvar kağıdı ve Bloom mavisi vurgu rengi.
+
+[Theme]
+DisplayName=Bloom Glass
+
+[Control Panel\Desktop]
+Wallpaper=%SystemRoot%\Web\Wallpaper\Windows\img0.jpg
+TileWallpaper=0
+WallpaperStyle=10
+Pattern=
+
+[VisualStyles]
+Path=%SystemRoot%\resources\Themes\Aero\Aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+AutoColorization=0
+ColorizationColor=0XC42563EB
+SystemMode=Dark
+AppMode=Dark
+
+[MasterThemeSelector]
+MTSM=RJSPBS

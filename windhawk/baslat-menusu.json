@@ -1,0 +1,8 @@
+{
+  "modId": "windows-11-start-menu-styler",
+  "modAdi": "Windows 11 Start Menu Styler",
+  "aciklama": "Başlat menüsü buzlu cam; mod içindeki TranslucentStartMenu teması temel alınır.",
+  "ayarlar": {
+    "theme": "TranslucentStartMenu"
+  }
+}

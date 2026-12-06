@@ -1,0 +1,4 @@
+# Kişisel / makineye özgü dosyalar
+yedek/
+masaustu/son-duzen.json
+masaustu/*.kisisel.json
