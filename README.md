@@ -15,37 +15,29 @@ Windows 11 için buzlu cam teması: Bloom duvar kağıdının mavisiyle tonlanm�
 | Pencereler | Diğer uygulamalara da cam arka plan | `windhawk/pencereler.json` |
 | Masaüstü düzeni | Dosyaları numaralı kategori klasörlerine toplar | `masaustu/` |
 
-## Kurulum
+## Kurulum — tek adım
 
-1. **Windhawk'ı kur** (ücretsiz, açık kaynak):
-   ```powershell
-   winget install RamenSoftware.Windhawk
-   ```
-2. **Modları yükle** — Windhawk › *Keşfet* bölümünde ara ve *Yükle*'ye bas:
-   - Windows 11 Taskbar Styler
-   - Windows 11 File Explorer Styler
-   - Windows 11 Start Menu Styler
-   - Translucent Windows
+**Yol 1 · Tek satır.** PowerShell'i aç, yapıştır, Enter:
 
-   İstemediğini atlayabilirsin; betik yalnızca yüklü olanları ayarlar.
-3. **Bloom Glass'ı uygula** — bu klasörde PowerShell aç:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\kur.ps1 -Deneme
-   ```
-   Önce ne yapılacağını görürsün. Tamamsa `-Deneme` olmadan çalıştır (yönetici onayı ister):
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\kur.ps1
-   ```
+```powershell
+irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex
+```
 
-Değişiklik hemen görünmezse Windhawk'ta modu kapatıp aç ya da oturumu yeniden aç.
+**Yol 2 · Tek tık.** Sağ üstteki *Code › Download ZIP* ile indir, klasörü aç, **`kur.cmd`**'ye çift tıkla.
+
+Her iki yolda da yönetici onayı istenir, sonra her şey kendiliğinden kurulur:
+
+1. [Windhawk](https://windhawk.net) yoksa resmi paketinden kurulur.
+2. Dört mod resmi [windhawk-mods](https://github.com/ramensoftware/windhawk-mods) deposundan indirilip Windhawk'ın kendi derleyicisiyle derlenir: Windows 11 Taskbar Styler, Windows 11 File Explorer Styler, Windows 11 Start Menu Styler, Translucent Windows.
+3. Bloom Glass ayarları yazılır, koyu mod + şeffaflık açılır, tema uygulanır.
+
+İlk kurulum modları derlediği için birkaç dakika sürebilir. Önce ne yapılacağını görmek istersen: `kur.cmd -Deneme`. Duvar kağıdına dokunmasın istersen: `kur.cmd -TemaYok`.
+
+Açık pencereler kapatılıp açıldığında cam görünür. Bir şey değişmediyse oturumu kapatıp aç.
 
 ### Kaldırma
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\kaldir.ps1
-```
-
-`kur.ps1` ilk çalıştığında eski ayarlarını `yedek/` klasörüne alır; `kaldir.ps1` onları geri yükler.
+**`kaldir.cmd`**'ye çift tıkla. Kurulumdan önceki ayarların geri gelir, Bloom Glass'ın kurduğu modlar kapatılır. Windhawk'ın kendisi kalır; istersen Ayarlar › Uygulamalar'dan kaldırabilirsin.
 
 ## Masaüstü düzeni
 
@@ -90,4 +82,4 @@ Bloom Glass, Windhawk ve modlarının yazarlarıyla bağlantılı değildir; onl
 
 ### English
 
-Bloom Glass is a frosted-glass look for Windows 11: a blue-tinted translucent taskbar, File Explorer, Start menu and windows, plus an optional desktop organizer. Install [Windhawk](https://windhawk.net) and the four mods listed above, then run `kur.ps1 -Deneme` (dry run) and `kur.ps1`. `kaldir.ps1` restores your previous settings. The desktop organizer (`masaustu/duzenle.ps1`) previews by default and only moves files with `-Uygula`; `geri-al.ps1` undoes it.
+Bloom Glass is a frosted-glass look for Windows 11: a blue-tinted translucent taskbar, File Explorer, Start menu and windows, plus an optional desktop organizer. One-line install: `irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex` — or download the ZIP and double-click `kur.cmd`. It installs Windhawk if needed, builds the four mods from the official windhawk-mods repository with Windhawk's own compiler, and applies the settings. `kaldir.cmd` restores your previous settings. The desktop organizer (`masaustu/duzenle.ps1`) previews by default and only moves files with `-Uygula`; `geri-al.ps1` undoes it.

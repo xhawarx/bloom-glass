@@ -1,20 +1,19 @@
 ﻿<#
 .SYNOPSIS
-  Bloom Glass temasını kurar: Windows koyu mod + şeffaflık, Bloom teması ve Windhawk mod ayarları.
+  Bloom Glass'ı A'dan Z'ye kurar: Windhawk, modlar, cam ayarları ve Windows teması.
 
 .DESCRIPTION
-  - Değiştirdiği her ayarın yedeğini "yedek" klasörüne alır (kaldir.ps1 bunları geri yükler).
-  - Windhawk modlarını kendisi kurmaz; yüklü olanların ayarlarını yazar, eksikleri listeler.
-  - Windhawk ayarları HKLM altında durduğu için yönetici izni ister.
+  1. Windhawk yoksa resmi paketinden kurar (winget, yoksa GitHub sürümü).
+  2. Gerekli Windhawk modlarını resmi ramensoftware/windhawk-mods deposundan indirip
+     Windhawk'ın kendi derleyicisiyle derler ve etkinleştirir.
+  3. Bloom Glass ayarlarını yazar, koyu mod + şeffaflığı açar, temayı uygular.
+  Değiştirdiği her şeyin yedeğini "yedek" klasörüne alır; kaldir.ps1 geri yükler.
 
 .PARAMETER Deneme
   Hiçbir şeyi değiştirmeden ne yapılacağını gösterir.
 
 .PARAMETER TemaYok
-  Windows temasını (.theme) uygulamaz; yalnızca Windhawk ayarlarını yazar.
-
-.EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\kur.ps1 -Deneme
+  Windows temasını (duvar kağıdı, vurgu rengi) değiştirmez.
 #>
 [CmdletBinding()]
 param(
@@ -23,137 +22,131 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $kok = $PSScriptRoot
 $yedekKlasoru = Join-Path $kok 'yedek'
-$windhawkModlari = 'HKLM:\SOFTWARE\Windhawk\Engine\Mods'
+. (Join-Path $kok 'araclar\windhawk-mod.ps1')
 
 function Yaz-Adim([string]$metin) { Write-Host "`n» $metin" -ForegroundColor Cyan }
 function Yaz-Bilgi([string]$metin) { Write-Host "  $metin" }
 function Yaz-Uyari([string]$metin) { Write-Host "  ! $metin" -ForegroundColor Yellow }
 function Yaz-Tamam([string]$metin) { Write-Host "  ✓ $metin" -ForegroundColor Green }
 
-function Test-Yonetici {
-    $kimlik = [Security.Principal.WindowsIdentity]::GetCurrent()
-    return ([Security.Principal.WindowsPrincipal]$kimlik).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-# Yönetici değilsek kendimizi yükseltilmiş olarak yeniden başlat (deneme modunda gerekmez).
-if (-not $Deneme -and -not (Test-Yonetici)) {
-    Write-Host 'Windhawk ayarlarını yazmak için yönetici izni gerekiyor; onay penceresi açılacak...'
+$kimlik = [Security.Principal.WindowsIdentity]::GetCurrent()
+$yonetici = ([Security.Principal.WindowsPrincipal]$kimlik).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $Deneme -and -not $yonetici) {
+    Write-Host 'Kurulum yönetici izni istiyor; onay penceresi açılacak...'
     $argumanlar = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-File', "`"$PSCommandPath`"")
     if ($TemaYok) { $argumanlar += '-TemaYok' }
     Start-Process powershell.exe -Verb RunAs -ArgumentList $argumanlar
     return
 }
 
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
+    Write-Host 'ARM64 bilgisayarlar için modları Windhawk arayüzünden kurun; bu betik x64 içindir.' -ForegroundColor Yellow
+    return
+}
+
 Write-Host "Bloom Glass kurulumu$(if ($Deneme) { ' (DENEME — hiçbir şey değişmeyecek)' })" -ForegroundColor White
 
-# ---------------------------------------------------------------- Yedek
-Yaz-Adim 'Yedek alınıyor'
+# ---------------------------------------------------------------- 1. Windhawk
+Yaz-Adim 'Windhawk'
+$yol = Get-WindhawkYollari
+if ($yol) {
+    Yaz-Tamam 'Windhawk yüklü'
+} elseif ($Deneme) {
+    Yaz-Bilgi 'Windhawk kurulacak (winget: RamenSoftware.Windhawk)'
+} else {
+    $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+    if ($winget) {
+        & winget.exe install --id RamenSoftware.Windhawk --exact --silent --accept-package-agreements --accept-source-agreements | Out-Null
+    }
+    if (-not (Get-WindhawkYollari)) {
+        # winget yoksa: resmi GitHub sürümünden sessiz kurulum.
+        $sonSurum = Invoke-RestMethod 'https://api.github.com/repos/ramensoftware/windhawk/releases/latest' -Headers @{ 'User-Agent' = 'bloom-glass' }
+        $varlik = $sonSurum.assets | Where-Object name -eq 'windhawk_setup.exe' | Select-Object -First 1
+        $kurulumDosyasi = Join-Path $env:TEMP 'windhawk_setup.exe'
+        Invoke-WebRequest -UseBasicParsing $varlik.browser_download_url -OutFile $kurulumDosyasi
+        Start-Process $kurulumDosyasi -ArgumentList '/S' -Wait
+        Remove-Item $kurulumDosyasi -ErrorAction SilentlyContinue
+    }
+    $yol = Get-WindhawkYollari
+    if (-not $yol) { throw 'Windhawk kurulamadı. https://windhawk.net adresinden elle kurup tekrar deneyin.' }
+    Yaz-Tamam 'Windhawk kuruldu'
+}
+
+# ---------------------------------------------------------------- 2. Yedek
 if (-not $Deneme) {
     New-Item -ItemType Directory -Force -Path $yedekKlasoru | Out-Null
     $kisisellestirme = Join-Path $yedekKlasoru 'windows-kisisellestirme.reg'
     if (-not (Test-Path $kisisellestirme)) {
         & reg.exe export 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' $kisisellestirme /y | Out-Null
-        Yaz-Tamam 'Windows kişiselleştirme ayarları yedeklendi'
-    } else {
-        Yaz-Bilgi 'Önceki yedek korunuyor (ilk kurulumdaki hali geri yüklenir)'
     }
-} else {
-    Yaz-Bilgi "Yedekler şuraya alınacak: $yedekKlasoru"
 }
 
-# ---------------------------------------------------------------- Windows
-Yaz-Adim 'Windows: koyu mod ve şeffaflık'
-$kisisel = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
-foreach ($ad in 'AppsUseLightTheme', 'SystemUsesLightTheme') {
-    if (-not $Deneme) { Set-ItemProperty -Path $kisisel -Name $ad -Value 0 -Type DWord }
-}
-if (-not $Deneme) { Set-ItemProperty -Path $kisisel -Name 'EnableTransparency' -Value 1 -Type DWord }
-Yaz-Tamam 'Koyu mod ve şeffaflık efektleri açık'
-
-# ---------------------------------------------------------------- Windhawk
-Yaz-Adim 'Windhawk mod ayarları'
-$windhawkVar = Test-Path $windhawkModlari
-if (-not $windhawkVar) {
-    Yaz-Uyari 'Windhawk bulunamadı. Önce kur:  winget install RamenSoftware.Windhawk'
-}
-
-$eksikModlar = @()
+# ---------------------------------------------------------------- 3. Modlar
+Yaz-Adim 'Windhawk modları (ilk kurulum birkaç dakika sürebilir)'
+$kurulanlarDosyasi = Join-Path $yedekKlasoru 'kurulan-modlar.txt'
+$sorunlar = @()
 foreach ($dosya in Get-ChildItem (Join-Path $kok 'windhawk') -Filter *.json) {
     $tanim = Get-Content $dosya.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-    $modAnahtari = Join-Path $windhawkModlari $tanim.modId
-    $ayarAnahtari = Join-Path $modAnahtari 'Settings'
+    $modAnahtari = if ($yol) { Join-Path $yol.Kayit $tanim.modId }
+    $yuklu = $yol -and (Test-Path $modAnahtari) -and (Get-ItemProperty $modAnahtari).LibraryFileName
 
-    if (-not $windhawkVar -or -not (Test-Path $modAnahtari)) {
-        $eksikModlar += $tanim.modAdi
-        Yaz-Uyari "$($tanim.modAdi): yüklü değil, atlandı"
+    if ($Deneme) {
+        Yaz-Bilgi "$($tanim.modAdi): $(if ($yuklu) { 'yüklü, ayarları yazılacak' } else { 'indirilip derlenecek, ayarları yazılacak' })"
         continue
     }
-
-    $mevcut = @()
-    if (Test-Path $ayarAnahtari) { $mevcut = @((Get-Item $ayarAnahtari).Property) }
-
-    # Yazılacak dizilerin kökleri (ör. "controlStyles["): eski öğeleri temizlenir.
-    $yeniAdlar = @($tanim.ayarlar.PSObject.Properties.Name)
-    $diziKokleri = @($yeniAdlar | Where-Object { $_ -match '\[' } | ForEach-Object { ($_ -split '\[')[0] + '[' } | Sort-Object -Unique)
-
-    if (-not $Deneme) {
-        $yedekDosyasi = Join-Path $yedekKlasoru "$($tanim.modId).reg"
-        if (-not (Test-Path $yedekDosyasi) -and (Test-Path $ayarAnahtari)) {
-            $regYolu = $ayarAnahtari -replace '^HKLM:\\', 'HKLM\'
-            & reg.exe export $regYolu $yedekDosyasi /y | Out-Null
-        }
-        if (-not (Test-Path $ayarAnahtari)) { New-Item -Path $ayarAnahtari -Force | Out-Null }
-        foreach ($ad in $mevcut) {
-            foreach ($k in $diziKokleri) {
-                if ($ad.StartsWith($k)) { Remove-ItemProperty -Path $ayarAnahtari -Name $ad; break }
+    try {
+        if (-not $yuklu) {
+            Write-Host "  … $($tanim.modAdi) indiriliyor ve derleniyor" -NoNewline
+            $surum = Install-WindhawkMod $yol $tanim.modId
+            Write-Host "`r  ✓ $($tanim.modAdi) $surum kuruldu              " -ForegroundColor Green
+            Add-Content -Path $kurulanlarDosyasi -Value $tanim.modId
+        } else {
+            # Kullanıcının önceki ayarlarını yedekle (yalnızca ilk seferde).
+            $yedekDosyasi = Join-Path $yedekKlasoru "$($tanim.modId).reg"
+            $ayarYolu = "HKLM\SOFTWARE\Windhawk\Engine\Mods\$($tanim.modId)\Settings"
+            if (-not (Test-Path $yedekDosyasi) -and (Test-Path "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$($tanim.modId)\Settings")) {
+                & reg.exe export $ayarYolu $yedekDosyasi /y | Out-Null
             }
+            Set-ItemProperty -Path $modAnahtari -Name 'Disabled' -Value 0 -Type DWord
         }
+        $adet = Set-WindhawkModAyarlari $yol $tanim.modId $tanim.ayarlar
+        Yaz-Tamam "$($tanim.modAdi): $adet Bloom Glass ayarı yazıldı"
+    } catch {
+        Write-Host ''
+        Yaz-Uyari "$($tanim.modAdi): $($_.Exception.Message)"
+        $sorunlar += $tanim.modAdi
     }
-
-    $yazilan = 0
-    foreach ($oz in $tanim.ayarlar.PSObject.Properties) {
-        $diziOgesi = $oz.Name -match '\['
-        # Dizi olmayan bir ayar modda yoksa adı yanlış olabilir: yazmak yerine uyar.
-        if (-not $diziOgesi -and $mevcut.Count -gt 0 -and $mevcut -notcontains $oz.Name) {
-            Yaz-Uyari "$($tanim.modAdi): '$($oz.Name)' ayarı bu mod sürümünde yok, atlandı"
-            continue
-        }
-        $deger = $oz.Value
-        $tur = 'String'
-        if ($deger -is [bool]) { $deger = [int]$deger; $tur = 'DWord' }
-        elseif ($deger -is [int] -or $deger -is [long]) { $tur = 'DWord' }
-        if (-not $Deneme) {
-            New-ItemProperty -Path $ayarAnahtari -Name $oz.Name -Value $deger -PropertyType $tur -Force | Out-Null
-        }
-        $yazilan++
-    }
-
-    if (-not $Deneme) {
-        # Windhawk, ayarların değiştiğini bu zaman damgasından anlar.
-        $simdi = [int][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-        Set-ItemProperty -Path $modAnahtari -Name 'SettingsChangeTime' -Value $simdi -Type DWord
-    }
-    Yaz-Tamam "$($tanim.modAdi): $yazilan ayar $(if ($Deneme) { 'yazılacak' } else { 'yazıldı' })"
 }
 
-# ---------------------------------------------------------------- Tema
+# ---------------------------------------------------------------- 4. Windows
+Yaz-Adim 'Windows görünümü'
+if (-not $Deneme) {
+    $kisisel = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+    Set-ItemProperty -Path $kisisel -Name 'AppsUseLightTheme' -Value 0 -Type DWord
+    Set-ItemProperty -Path $kisisel -Name 'SystemUsesLightTheme' -Value 0 -Type DWord
+    Set-ItemProperty -Path $kisisel -Name 'EnableTransparency' -Value 1 -Type DWord
+}
+Yaz-Tamam 'Koyu mod ve şeffaflık efektleri'
 if (-not $TemaYok) {
-    Yaz-Adim 'Windows teması'
     $tema = Join-Path $kok 'tema\BloomGlass.theme'
-    if ($Deneme) { Yaz-Bilgi "Uygulanacak: $tema" }
-    else {
-        Start-Process -FilePath $tema
-        Yaz-Tamam 'Bloom Glass teması uygulandı (Ayarlar penceresi açılabilir, kapatabilirsin)'
-    }
+    if (-not $Deneme) { Start-Process -FilePath $tema }
+    Yaz-Tamam 'Bloom Glass teması (duvar kağıdı ve vurgu rengi)'
 }
 
-# ---------------------------------------------------------------- Özet
-Yaz-Adim 'Bitti'
-if ($eksikModlar.Count) {
-    Yaz-Uyari 'Şu modları Windhawk > Keşfet bölümünden yükleyip bu betiği yeniden çalıştır:'
-    $eksikModlar | ForEach-Object { Yaz-Bilgi "  - $_" }
+# ---------------------------------------------------------------- 5. Etkinleştir
+if (-not $Deneme -and $yol) {
+    Yaz-Adim 'Windhawk yeniden başlatılıyor'
+    Start-Process -FilePath $yol.Exe -ArgumentList '-restart', '-tray-only'
+    Yaz-Tamam 'Modlar etkin'
 }
-Yaz-Bilgi 'Değişiklik hemen görünmezse Windhawk''ta ilgili modu kapatıp açın ya da oturumu yeniden açın.'
-Yaz-Bilgi 'Geri almak için: .\kaldir.ps1'
+
+Yaz-Adim 'Bitti'
+if ($sorunlar) {
+    Yaz-Uyari "Kurulamayanlar: $($sorunlar -join ', ') — Windhawk > Keşfet'ten elle yükleyip betiği yeniden çalıştırın."
+}
+Yaz-Bilgi 'Görev çubuğu birkaç saniye içinde yenilenir. Açık pencereler kapatılıp açıldığında cam görünür.'
+Yaz-Bilgi 'Geri almak için: kaldir.cmd'

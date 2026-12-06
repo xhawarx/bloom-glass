@@ -21,6 +21,8 @@
     "controlStyles[4].styles[1]": "BorderThickness=0,0,0,0",
     "controlStyles[4].styles[2]": "CornerRadius=15",
     "controlStyles[4].styles[3]": "Margin=-2,-2,-2,-2",
-    "themeResourceVariables[0]": ""
+    "themeResourceVariables[0]": "",
+    "clickThroughTaskbar": false,
+    "xamlDiagnosticsHandling": "alert"
   }
 }

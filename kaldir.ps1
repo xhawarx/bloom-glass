@@ -1,6 +1,7 @@
 ﻿<#
 .SYNOPSIS
-  Bloom Glass'ı kaldırır: kur.ps1'in aldığı yedekleri geri yükler.
+  Bloom Glass'ı kaldırır: önceki ayarları geri yükler, Bloom Glass'ın kurduğu modları kapatır.
+  Windhawk'ın kendisi kalır; tamamen kaldırmak için Ayarlar > Uygulamalar'dan kaldırın.
 #>
 [CmdletBinding()]
 param()
@@ -8,7 +9,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $kok = $PSScriptRoot
 $yedekKlasoru = Join-Path $kok 'yedek'
-$windhawkModlari = 'HKLM:\SOFTWARE\Windhawk\Engine\Mods'
+$modlar = 'HKLM:\SOFTWARE\Windhawk\Engine\Mods'
 
 $kimlik = [Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not ([Security.Principal.WindowsPrincipal]$kimlik).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -16,28 +17,37 @@ if (-not ([Security.Principal.WindowsPrincipal]$kimlik).IsInRole([Security.Princ
     Start-Process powershell.exe -Verb RunAs -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-File', "`"$PSCommandPath`"")
     return
 }
+if (-not (Test-Path $yedekKlasoru)) { Write-Host 'Yedek bulunamadı; Bloom Glass bu bilgisayarda kurulmamış.' -ForegroundColor Yellow; return }
 
-if (-not (Test-Path $yedekKlasoru)) {
-    Write-Host 'Yedek bulunamadı; kur.ps1 hiç çalıştırılmamış olabilir.' -ForegroundColor Yellow
-    return
+$simdi = [int][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+
+# Bloom Glass'ın sıfırdan kurduğu modları kapat.
+$kurulanlar = Join-Path $yedekKlasoru 'kurulan-modlar.txt'
+if (Test-Path $kurulanlar) {
+    foreach ($id in Get-Content $kurulanlar | Where-Object { $_ } | Sort-Object -Unique) {
+        $anahtar = Join-Path $modlar $id
+        if (Test-Path $anahtar) {
+            Set-ItemProperty -Path $anahtar -Name 'Disabled' -Value 1 -Type DWord
+            Write-Host "  ✓ $id kapatıldı" -ForegroundColor Green
+        }
+    }
 }
 
+# Önceden yüklü modların ve Windows'un eski ayarlarını geri yükle.
 foreach ($yedek in Get-ChildItem $yedekKlasoru -Filter *.reg) {
     if ($yedek.BaseName -ne 'windows-kisisellestirme') {
-        # Mod ayarlarını temizleyip yedekteki haline döndür.
-        $modAnahtari = Join-Path $windhawkModlari $yedek.BaseName
-        $ayarAnahtari = Join-Path $modAnahtari 'Settings'
-        if (Test-Path $ayarAnahtari) { Remove-Item -Path $ayarAnahtari -Recurse -Force }
+        $anahtar = Join-Path $modlar $yedek.BaseName
+        if (Test-Path "$anahtar\Settings") { Remove-Item "$anahtar\Settings" -Recurse -Force }
         & reg.exe import $yedek.FullName 2>$null
-        if (Test-Path $modAnahtari) {
-            $simdi = [int][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-            Set-ItemProperty -Path $modAnahtari -Name 'SettingsChangeTime' -Value $simdi -Type DWord
-        }
+        if (Test-Path $anahtar) { Set-ItemProperty -Path $anahtar -Name 'SettingsChangeTime' -Value $simdi -Type DWord }
     } else {
         & reg.exe import $yedek.FullName 2>$null
     }
-    Write-Host "  ✓ $($yedek.BaseName) geri yüklendi" -ForegroundColor Green
+    Write-Host "  ✓ $($yedek.BaseName) eski haline döndü" -ForegroundColor Green
 }
 
-Write-Host "`nBitti. Eski duvar kağıdı ve vurgu rengi için Ayarlar > Kişiselleştirme > Temalar'dan önceki temanı seç." -ForegroundColor White
-Write-Host 'Yedekleri silmek istersen "yedek" klasörünü kaldırabilirsin.'
+$exe = Join-Path $env:ProgramFiles 'Windhawk\windhawk.exe'
+if (Test-Path $exe) { Start-Process $exe -ArgumentList '-restart', '-tray-only' }
+
+Remove-Item $yedekKlasoru -Recurse -Force
+Write-Host "`nBitti. Eski duvar kağıdın için Ayarlar > Kişiselleştirme > Temalar'dan önceki temanı seç." -ForegroundColor White
