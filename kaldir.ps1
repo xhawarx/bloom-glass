@@ -59,7 +59,7 @@ if (Test-Path $kabukYedek) {
 
 # Önceden yüklü modların ve Windows'un eski ayarlarını geri yükle.
 foreach ($yedek in Get-ChildItem $yedekKlasoru -Filter *.reg | Where-Object BaseName -ne 'kabuk-simgeleri') {
-    if ($yedek.BaseName -ne 'windows-kisisellestirme') {
+    if ($yedek.BaseName -notlike 'windows-*') {
         $anahtar = Join-Path $modlar $yedek.BaseName
         if (Test-Path "$anahtar\Settings") { Remove-Item "$anahtar\Settings" -Recurse -Force }
         & reg.exe import $yedek.FullName 2>$null
@@ -70,8 +70,17 @@ foreach ($yedek in Get-ChildItem $yedekKlasoru -Filter *.reg | Where-Object Base
     Write-Host "  ✓ $($yedek.BaseName) eski haline döndü" -ForegroundColor Green
 }
 
+# Eski duvar kağıdı ve renkler.
+. (Join-Path $kok 'araclar\tema.ps1')
+$duvarYedek = Join-Path $yedekKlasoru 'duvar-kagidi.txt'
+if (Test-Path $duvarYedek) {
+    $eski = (Get-Content $duvarYedek -Encoding UTF8 -Raw).Trim()
+    if ($eski -and (Test-Path -LiteralPath $eski)) { Set-DuvarKagidi $eski; Write-Host '  ✓ Duvar kağıdı eski haline döndü' -ForegroundColor Green }
+}
+[Bloom.Tema]::AyarDegisti('ImmersiveColorSet')
+
 $exe = Join-Path $env:ProgramFiles 'Windhawk\windhawk.exe'
 if (Test-Path $exe) { Start-Process $exe -ArgumentList '-restart', '-tray-only' }
 
 Remove-Item $yedekKlasoru -Recurse -Force
-Write-Host "`nBitti. Eski duvar kağıdın için Ayarlar > Kişiselleştirme > Temalar'dan önceki temanı seç." -ForegroundColor White
+Write-Host "`nBitti. Bazı renkler oturumu kapatıp açınca tamamen eski haline döner." -ForegroundColor White

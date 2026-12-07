@@ -8,7 +8,7 @@ Windows 11 için buzlu cam teması: Bloom duvar kağıdının mavisiyle tonlanm�
 
 | Parça | Ne yapar | Dosya |
 |---|---|---|
-| Windows teması | Koyu mod, Bloom duvar kağıdı, mavi vurgu rengi | `tema/BloomGlass.theme` |
+| Windows teması | Koyu mod, koyu Bloom duvar kağıdı, Bloom mavisi vurgu rengi | `araclar/tema.ps1` (elle uygulamak için `tema/BloomGlass.theme`) |
 | Görev çubuğu | Mavi tonlu bulanık cam, kenarlıksız, yuvarlak menüler | `windhawk/gorev-cubugu.json` |
 | Dosya Gezgini | Tüm pencere akrilik cam | `windhawk/dosya-gezgini.json` |
 | Başlat menüsü | Buzlu cam Başlat | `windhawk/baslat-menusu.json` |

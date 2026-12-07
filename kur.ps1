@@ -29,6 +29,7 @@ $yedekKlasoru = Join-Path $kok 'yedek'
 . (Join-Path $kok 'araclar\windhawk-mod.ps1')
 . (Join-Path $kok 'araclar\klasor-simge.ps1')
 . (Join-Path $kok 'araclar\yazi-tipi.ps1')
+. (Join-Path $kok 'araclar\tema.ps1')
 
 function Yaz-Adim([string]$metin) { Write-Host "`n» $metin" -ForegroundColor Cyan }
 function Yaz-Bilgi([string]$metin) { Write-Host "  $metin" }
@@ -150,9 +151,21 @@ if (-not $Deneme) {
 }
 Yaz-Tamam 'Koyu mod ve şeffaflık efektleri'
 if (-not $TemaYok) {
-    $tema = Join-Path $kok 'tema\BloomGlass.theme'
-    if (-not $Deneme) { Start-Process -FilePath $tema }
-    Yaz-Tamam 'Bloom Glass teması (duvar kağıdı ve vurgu rengi)'
+    if (-not $Deneme) {
+        # Önceki renkleri ve duvar kağıdını yedekle (yalnızca ilk seferde).
+        $renkYedek = Join-Path $yedekKlasoru 'windows-renk.reg'
+        if (-not (Test-Path $renkYedek)) {
+            & reg.exe export 'HKCU\Software\Microsoft\Windows\DWM' $renkYedek /y | Out-Null
+            & reg.exe export 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent' (Join-Path $yedekKlasoru 'windows-vurgu.reg') /y 2>$null | Out-Null
+            Set-Content -Path (Join-Path $yedekKlasoru 'duvar-kagidi.txt') -Value (Get-DuvarKagidi) -Encoding UTF8
+        }
+        # Koyu Bloom duvar kağıdı (Windows 11 22H2+), yoksa klasik Bloom.
+        $duvar = Join-Path $env:SystemRoot 'Web\Wallpaper\Windows\img19.jpg'
+        if (-not (Test-Path $duvar)) { $duvar = Join-Path $env:SystemRoot 'Web\Wallpaper\Windows\img0.jpg' }
+        Set-DuvarKagidi $duvar
+        Set-VurguRengi '#A9C4F9', '#7DA4F5', '#4F83F0', '#2563EB', '#1D4FC0', '#163C93', '#0E2866', '#0A1C47'
+    }
+    Yaz-Tamam 'Bloom duvar kağıdı ve Bloom mavisi vurgu rengi'
 }
 
 # ---------------------------------------------------------------- 4b. Klasör simgeleri

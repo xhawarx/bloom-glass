@@ -1,11 +1,11 @@
-; Bloom Glass — Windows 11 teması
-; Koyu mod, Bloom duvar kağıdı ve Bloom mavisi vurgu rengi.
+; Bloom Glass - Windows 11 theme
+; Dark mode, dark Bloom wallpaper and Bloom blue accent color.
 
 [Theme]
 DisplayName=Bloom Glass
 
 [Control Panel\Desktop]
-Wallpaper=%SystemRoot%\Web\Wallpaper\Windows\img0.jpg
+Wallpaper=%SystemRoot%\Web\Wallpaper\Windows\img19.jpg
 TileWallpaper=0
 WallpaperStyle=10
 Pattern=
