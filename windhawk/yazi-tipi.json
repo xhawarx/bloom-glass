@@ -1,0 +1,26 @@
+{
+  "modId": "change-more-fonts",
+  "modAdi": "Change More Fonts",
+  "aciklama": "Dosya Gezgini, masaüstü, görev çubuğu, Başlat, Arama ve Ayarlar'da Plus Jakarta Sans. Simge yazı tiplerine dokunmaz.",
+  "ayarlar": {
+    "General.FontFamily": "Plus Jakarta Sans",
+    "General.FontWeight": 0,
+    "General.ForceBaseWeight": false,
+    "General.DisableMod": false,
+    "Rendering.DisableGdi": false,
+    "Rendering.DisableGdiDrawing": false,
+    "Rendering.DisableDirectWrite": false,
+    "Exclusions.ReplaceAllFonts": false,
+    "Exclusions.ReplaceListedOnly": false,
+    "Exclusions.ReplaceMonospace": false,
+    "Exclusions.AdditionalFonts": "",
+    "Exclusions.ExcludedFonts": "",
+    "FontReplacementRules[0].Mode": "replace",
+    "FontReplacementRules[0].SourceFamily": "",
+    "FontReplacementRules[0].ReplacementFamily": "",
+    "ProcessOverrides[0].Process": "",
+    "ProcessOverrides[0].Mode": "inherit",
+    "ProcessOverrides[0].FontFamily": "",
+    "ProcessOverrides[0].FontWeight": -1
+  }
+}

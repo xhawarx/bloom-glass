@@ -28,6 +28,7 @@ $kok = $PSScriptRoot
 $yedekKlasoru = Join-Path $kok 'yedek'
 . (Join-Path $kok 'araclar\windhawk-mod.ps1')
 . (Join-Path $kok 'araclar\klasor-simge.ps1')
+. (Join-Path $kok 'araclar\yazi-tipi.ps1')
 
 function Yaz-Adim([string]$metin) { Write-Host "`n» $metin" -ForegroundColor Cyan }
 function Yaz-Bilgi([string]$metin) { Write-Host "  $metin" }
@@ -84,6 +85,22 @@ if (-not $Deneme) {
     if (-not (Test-Path $kisisellestirme)) {
         & reg.exe export 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' $kisisellestirme /y | Out-Null
     }
+}
+
+# ---------------------------------------------------------------- 2b. Yazı tipi
+# Modlar yazı tipini adıyla aradığı için onlardan önce kurulur.
+Yaz-Adim 'Plus Jakarta Sans yazı tipi'
+if (Test-YaziTipiYuklu 'Plus Jakarta Sans') {
+    Yaz-Tamam 'Zaten yüklü'
+} elseif ($Deneme) {
+    Yaz-Bilgi 'Kurulacak (yazi-tipi\*.ttf → C:\Windows\Fonts)'
+} else {
+    $kurulanYaziTipleri = Join-Path $yedekKlasoru 'kurulan-yazi-tipleri.txt'
+    foreach ($ttf in Get-ChildItem (Join-Path $kok 'yazi-tipi') -Filter *.ttf) {
+        Add-Content -Path $kurulanYaziTipleri -Value (Install-YaziTipi $ttf.FullName)
+    }
+    [Bloom.YaziTipi]::Duyur()
+    Yaz-Tamam 'Kuruldu'
 }
 
 # ---------------------------------------------------------------- 3. Modlar

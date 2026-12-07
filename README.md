@@ -13,6 +13,7 @@ Windows 11 için buzlu cam teması: Bloom duvar kağıdının mavisiyle tonlanm�
 | Dosya Gezgini | Tüm pencere akrilik cam | `windhawk/dosya-gezgini.json` |
 | Başlat menüsü | Buzlu cam Başlat | `windhawk/baslat-menusu.json` |
 | Pencereler | Diğer uygulamalara da cam arka plan | `windhawk/pencereler.json` |
+| Yazı tipi | Gezgin, masaüstü, görev çubuğu, Başlat, Arama ve Ayarlar'da [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) | `windhawk/yazi-tipi.json`, `yazi-tipi/` |
 | Klasör simgeleri | Buzlu cam klasörler; kategoriye göre renk ve amblem | `simgeler/` |
 | Masaüstü düzeni | Dosyaları kategori klasörlerine toplar ya da yalnızca simge verir | `masaustu/` |
 
@@ -31,9 +32,10 @@ irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex
 Her iki yolda da yönetici onayı istenir, sonra her şey kendiliğinden kurulur:
 
 1. [Windhawk](https://windhawk.net) yoksa resmi paketinden kurulur.
-2. Dört mod resmi [windhawk-mods](https://github.com/ramensoftware/windhawk-mods) deposundan indirilip Windhawk'ın kendi derleyicisiyle derlenir: Windows 11 Taskbar Styler, Windows 11 File Explorer Styler, Windows 11 Start Menu Styler, Translucent Windows.
-3. Bloom Glass ayarları yazılır, koyu mod + şeffaflık açılır, tema uygulanır.
-4. Varsayılan klasör simgesi buzlu cam olur.
+2. Plus Jakarta Sans yazı tipi kurulur (zaten yüklüyse atlanır).
+3. Beş mod resmi [windhawk-mods](https://github.com/ramensoftware/windhawk-mods) deposundan indirilip Windhawk'ın kendi derleyicisiyle derlenir: Windows 11 Taskbar Styler, Windows 11 File Explorer Styler, Windows 11 Start Menu Styler, Translucent Windows, Change More Fonts.
+4. Bloom Glass ayarları yazılır, koyu mod + şeffaflık açılır, tema uygulanır.
+5. Varsayılan klasör simgesi buzlu cam olur.
 
 İlk kurulum modları derlediği için birkaç dakika sürebilir. Önce ne yapılacağını görmek istersen: `kur.cmd -Deneme`. Duvar kağıdına dokunmasın istersen: `kur.cmd -TemaYok`.
 
@@ -81,6 +83,8 @@ Renk tek yerde: `windhawk/gorev-cubugu.json` içindeki `BloomCam` sabiti ve `win
 | Duman grisi | `3A232323` |
 | Zümrüt | `3A0B3D2E` |
 
+Başka bir yazı tipi için onu Windows'a kur ve `windhawk/yazi-tipi.json` içindeki `General.FontFamily` değerine ailesinin adını yaz (Ayarlar › Kişiselleştirme › Yazı tipleri'nde göründüğü gibi). Yazı tipini bazı programlarda kapatmak için `ProcessOverrides` satırına programın adını ve `"Mode": "disabled"` yaz.
+
 Klasör simgelerinin renkleri ve amblemleri `simgeler/simgeler.json` içinde. Değiştirdikten sonra `araclar\simge-uret.ps1` ile yeniden üret (Microsoft Edge gerekir).
 
 ## Gereksinimler
@@ -96,10 +100,10 @@ Bloom Glass, Windhawk ve modlarının yazarlarıyla bağlantılı değildir; onl
 
 ## Lisans
 
-[MIT](LICENSE)
+[MIT](LICENSE). Plus Jakarta Sans, The Plus Jakarta Sans Project Authors'a aittir ve [SIL Open Font License 1.1](yazi-tipi/OFL.txt) ile dağıtılır.
 
 ---
 
 ### English
 
-Bloom Glass is a frosted-glass look for Windows 11: a blue-tinted translucent taskbar, File Explorer, Start menu and windows, plus an optional desktop organizer. One-line install: `irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex` — or download the ZIP and double-click `kur.cmd`. It installs Windhawk if needed, builds the four mods from the official windhawk-mods repository with Windhawk's own compiler, and applies the settings, including a frosted-glass default folder icon. `kaldir.cmd` restores your previous settings. The desktop organizer (`masaustu/duzenle.ps1`) previews by default and only moves files with `-Uygula`; with `-SadeceSimge` it moves nothing and just gives each folder its category's colored frosted icon. `geri-al.ps1` undoes either.
+Bloom Glass is a frosted-glass look for Windows 11: a blue-tinted translucent taskbar, File Explorer, Start menu and windows, plus an optional desktop organizer. One-line install: `irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex` — or download the ZIP and double-click `kur.cmd`. It installs Windhawk if needed, installs the Plus Jakarta Sans font (OFL), builds the five mods from the official windhawk-mods repository with Windhawk's own compiler, and applies the settings, including the font across Explorer, the taskbar, Start and Settings and a frosted-glass default folder icon. `kaldir.cmd` restores your previous settings. The desktop organizer (`masaustu/duzenle.ps1`) previews by default and only moves files with `-Uygula`; with `-SadeceSimge` it moves nothing and just gives each folder its category's colored frosted icon. `geri-al.ps1` undoes either.

@@ -33,6 +33,17 @@ if (Test-Path $kurulanlar) {
     }
 }
 
+# Bloom Glass'ın kurduğu yazı tiplerini kaldır.
+$yaziTipleri = Join-Path $yedekKlasoru 'kurulan-yazi-tipleri.txt'
+if (Test-Path $yaziTipleri) {
+    . (Join-Path $kok 'araclar\yazi-tipi.ps1')
+    foreach ($ad in Get-Content $yaziTipleri | Where-Object { $_ } | Sort-Object -Unique) {
+        if (Uninstall-YaziTipi $ad) { Write-Host "  ✓ $ad kaldırıldı" -ForegroundColor Green }
+        else { Write-Host "  ! $ad kullanımda; bilgisayarı yeniden başlatınca C:\Windows\Fonts'tan silebilirsin" -ForegroundColor Yellow }
+    }
+    [Bloom.YaziTipi]::Duyur()
+}
+
 # Varsayılan klasör simgesini geri al.
 $kabuk = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
 $kabukYedek = Join-Path $yedekKlasoru 'kabuk-simgeleri.reg'
