@@ -9,7 +9,7 @@
     "BackgroundEffects.type": "acrylicblur",
     "BackgroundEffects.AccentBlurBehind": "3A0B1E4D",
     "FlyoutsEffects": true,
-    "RuledPrograms[0].target": "",
+    "RuledPrograms[0].target": "mintdock.exe",
     "RuledPrograms[0].RenderingMod.ThemeBackground": false,
     "RuledPrograms[0].RenderingMod.AccentColorControls": false,
     "RuledPrograms[0].BackgroundEffects.type": "none",
