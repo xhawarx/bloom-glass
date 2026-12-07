@@ -33,8 +33,21 @@ if (Test-Path $kurulanlar) {
     }
 }
 
+# Varsayılan klasör simgesini geri al.
+$kabuk = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
+$kabukYedek = Join-Path $yedekKlasoru 'kabuk-simgeleri.reg'
+if (Test-Path $kabukYedek) {
+    if (Test-Path $kabuk) { Remove-Item $kabuk -Recurse -Force }
+    & reg.exe import $kabukYedek 2>$null
+    Write-Host '  ✓ Klasör simgeleri eski haline döndü' -ForegroundColor Green
+} elseif (Test-Path (Join-Path $yedekKlasoru 'kabuk-simgeleri-yoktu.txt')) {
+    if (Test-Path $kabuk) { Remove-Item $kabuk -Recurse -Force }
+    Write-Host '  ✓ Klasör simgeleri eski haline döndü' -ForegroundColor Green
+}
+& "$env:SystemRoot\System32\ie4uinit.exe" -show 2>$null
+
 # Önceden yüklü modların ve Windows'un eski ayarlarını geri yükle.
-foreach ($yedek in Get-ChildItem $yedekKlasoru -Filter *.reg) {
+foreach ($yedek in Get-ChildItem $yedekKlasoru -Filter *.reg | Where-Object BaseName -ne 'kabuk-simgeleri') {
     if ($yedek.BaseName -ne 'windows-kisisellestirme') {
         $anahtar = Join-Path $modlar $yedek.BaseName
         if (Test-Path "$anahtar\Settings") { Remove-Item "$anahtar\Settings" -Recurse -Force }

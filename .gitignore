@@ -2,3 +2,5 @@
 yedek/
 masaustu/son-duzen.json
 masaustu/*.kisisel.json
+masaustu/son-simgeler.json
+.claude-flow/

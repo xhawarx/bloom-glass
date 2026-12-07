@@ -3,12 +3,12 @@
   "kisayollariBirak": true,
   "dokunma": ["desktop.ini", "Thumbs.db"],
   "kategoriler": [
-    { "klasor": "1 · Projeler", "adlar": [], "klasorler": true },
-    { "klasor": "2 · Arşivler", "uzantilar": [".zip", ".rar", ".7z", ".gz", ".tar", ".tgz"] },
-    { "klasor": "3 · Belgeler", "uzantilar": [".pdf", ".txt", ".md", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".rtf"] },
-    { "klasor": "4 · Veritabanı", "uzantilar": [".sql", ".db", ".sqlite", ".bak"] },
-    { "klasor": "5 · Medya", "uzantilar": [".mp4", ".mov", ".mkv", ".avi", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp3", ".wav"] },
-    { "klasor": "6 · Kurulum", "uzantilar": [".exe", ".msi", ".msix", ".appx"] },
-    { "klasor": "7 · Diğer", "geriKalan": true }
+    { "klasor": "1 · Projeler", "simge": "proje", "adlar": [], "klasorler": true },
+    { "klasor": "2 · Arşivler", "simge": "arsiv", "uzantilar": [".zip", ".rar", ".7z", ".gz", ".tar", ".tgz"] },
+    { "klasor": "3 · Belgeler", "simge": "belge", "uzantilar": [".pdf", ".txt", ".md", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".rtf"] },
+    { "klasor": "4 · Veritabanı", "simge": "veri", "uzantilar": [".sql", ".db", ".sqlite", ".bak"] },
+    { "klasor": "5 · Medya", "simge": "medya", "uzantilar": [".mp4", ".mov", ".mkv", ".avi", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp3", ".wav"] },
+    { "klasor": "6 · Kurulum", "simge": "kurulum", "uzantilar": [".exe", ".msi", ".msix", ".appx"] },
+    { "klasor": "7 · Diğer", "simge": "klasor", "geriKalan": true }
   ]
 }

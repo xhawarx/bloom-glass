@@ -13,7 +13,10 @@ Windows 11 için buzlu cam teması: Bloom duvar kağıdının mavisiyle tonlanm�
 | Dosya Gezgini | Tüm pencere akrilik cam | `windhawk/dosya-gezgini.json` |
 | Başlat menüsü | Buzlu cam Başlat | `windhawk/baslat-menusu.json` |
 | Pencereler | Diğer uygulamalara da cam arka plan | `windhawk/pencereler.json` |
-| Masaüstü düzeni | Dosyaları numaralı kategori klasörlerine toplar | `masaustu/` |
+| Klasör simgeleri | Buzlu cam klasörler; kategoriye göre renk ve amblem | `simgeler/` |
+| Masaüstü düzeni | Dosyaları kategori klasörlerine toplar ya da yalnızca simge verir | `masaustu/` |
+
+![Buzlu cam klasör simgeleri](simgeler/onizleme.png)
 
 ## Kurulum — tek adım
 
@@ -30,6 +33,7 @@ Her iki yolda da yönetici onayı istenir, sonra her şey kendiliğinden kurulur
 1. [Windhawk](https://windhawk.net) yoksa resmi paketinden kurulur.
 2. Dört mod resmi [windhawk-mods](https://github.com/ramensoftware/windhawk-mods) deposundan indirilip Windhawk'ın kendi derleyicisiyle derlenir: Windows 11 Taskbar Styler, Windows 11 File Explorer Styler, Windows 11 Start Menu Styler, Translucent Windows.
 3. Bloom Glass ayarları yazılır, koyu mod + şeffaflık açılır, tema uygulanır.
+4. Varsayılan klasör simgesi buzlu cam olur.
 
 İlk kurulum modları derlediği için birkaç dakika sürebilir. Önce ne yapılacağını görmek istersen: `kur.cmd -Deneme`. Duvar kağıdına dokunmasın istersen: `kur.cmd -TemaYok`.
 
@@ -48,6 +52,20 @@ cd masaustu
 .\geri-al.ps1            # son düzeni geri al
 ```
 
+### Taşımadan yalnızca simge
+
+Klasörlerin yerinde kalmalı mı (zamanlanmış görevler, git depoları, açık programlar yollarına bağlıysa)? O zaman hiçbir şey taşınmaz, her klasör kategorisinin renkli buzlu cam simgesini alır:
+
+```powershell
+.\duzenle.ps1 -SadeceSimge            # önizleme
+.\duzenle.ps1 -SadeceSimge -Uygula    # simgeleri ver
+.\geri-al.ps1                         # simgeleri kaldır
+```
+
+Windows, içi dolu klasörlerin büyük simgelerinde varsayılan simge yerine klasörün içeriğini gösterir; masaüstünde de cam görünmesi için klasöre kendi simgesi verilmelidir — bu komut bunu yapar. Kendi `desktop.ini`'si olan klasörlere dokunulmaz; git depolarında `desktop.ini` yerel olarak yok sayılır. Simgeler hemen görünmezse masaüstünde F5'e bas ya da Görev Yöneticisi'nden Windows Gezgini'ni yeniden başlat.
+
+### Kurallar
+
 Varsayılan kurallar (`kurallar.json`) dosyaları türüne göre ayırır: Projeler, Arşivler, Belgeler, Veritabanı, Medya, Kurulum, Diğer. Kısayollar masaüstünde kalır.
 
 Kendi kategorilerin için `kurallar.json`'u `kurallar.kisisel.json` adıyla kopyala, `adlar` listelerine joker (`*`) ile klasör/dosya adlarını yaz ve `-Kurallar .\kurallar.kisisel.json` ile çalıştır. `*.kisisel.json` dosyaları git'e eklenmez.
@@ -62,6 +80,8 @@ Renk tek yerde: `windhawk/gorev-cubugu.json` içindeki `BloomCam` sabiti ve `win
 | Gece moru | `3A2A0B4D` |
 | Duman grisi | `3A232323` |
 | Zümrüt | `3A0B3D2E` |
+
+Klasör simgelerinin renkleri ve amblemleri `simgeler/simgeler.json` içinde. Değiştirdikten sonra `araclar\simge-uret.ps1` ile yeniden üret (Microsoft Edge gerekir).
 
 ## Gereksinimler
 
@@ -82,4 +102,4 @@ Bloom Glass, Windhawk ve modlarının yazarlarıyla bağlantılı değildir; onl
 
 ### English
 
-Bloom Glass is a frosted-glass look for Windows 11: a blue-tinted translucent taskbar, File Explorer, Start menu and windows, plus an optional desktop organizer. One-line install: `irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex` — or download the ZIP and double-click `kur.cmd`. It installs Windhawk if needed, builds the four mods from the official windhawk-mods repository with Windhawk's own compiler, and applies the settings. `kaldir.cmd` restores your previous settings. The desktop organizer (`masaustu/duzenle.ps1`) previews by default and only moves files with `-Uygula`; `geri-al.ps1` undoes it.
+Bloom Glass is a frosted-glass look for Windows 11: a blue-tinted translucent taskbar, File Explorer, Start menu and windows, plus an optional desktop organizer. One-line install: `irm https://raw.githubusercontent.com/xhawarx/bloom-glass/main/web-kur.ps1 | iex` — or download the ZIP and double-click `kur.cmd`. It installs Windhawk if needed, builds the four mods from the official windhawk-mods repository with Windhawk's own compiler, and applies the settings, including a frosted-glass default folder icon. `kaldir.cmd` restores your previous settings. The desktop organizer (`masaustu/duzenle.ps1`) previews by default and only moves files with `-Uygula`; with `-SadeceSimge` it moves nothing and just gives each folder its category's colored frosted icon. `geri-al.ps1` undoes either.

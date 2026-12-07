@@ -1,0 +1,21 @@
+{
+  "aciklama": "Buzlu cam klasör simgeleri. 'renk' klasörün içindeki kâğıdın rengi, 'amblem' ön kapaktaki işaret. Değiştirip araclar\\simge-uret.ps1 ile yeniden üretin.",
+  "boyutlar": [256, 64, 48, 32, 24, 16],
+  "amblemsizBoyut": 24,
+  "simgeler": [
+    { "ad": "klasor",  "renk": "#3b82f6", "amblem": null },
+    { "ad": "proje",   "renk": "#6366f1", "amblem": "proje" },
+    { "ad": "arsiv",   "renk": "#d97706", "amblem": "arsiv" },
+    { "ad": "belge",   "renk": "#64748b", "amblem": "belge" },
+    { "ad": "veri",    "renk": "#0ea5e9", "amblem": "veri" },
+    { "ad": "medya",   "renk": "#d946ef", "amblem": "medya" },
+    { "ad": "kurulum", "renk": "#22c55e", "amblem": "kurulum" },
+    { "ad": "oyun",    "renk": "#f59e0b", "amblem": "oyun" },
+    { "ad": "bot",     "renk": "#10b981", "amblem": "bot" },
+    { "ad": "web",     "renk": "#3b82f6", "amblem": "web" },
+    { "ad": "yildiz",  "renk": "#8b5cf6", "amblem": "yildiz" },
+    { "ad": "dukkan",  "renk": "#ef4444", "amblem": "dukkan" },
+    { "ad": "arac",    "renk": "#06b6d4", "amblem": "arac" },
+    { "ad": "kisi",    "renk": "#ec4899", "amblem": "kisi" }
+  ]
+}

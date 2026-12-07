@@ -27,6 +27,7 @@ $ProgressPreference = 'SilentlyContinue'
 $kok = $PSScriptRoot
 $yedekKlasoru = Join-Path $kok 'yedek'
 . (Join-Path $kok 'araclar\windhawk-mod.ps1')
+. (Join-Path $kok 'araclar\klasor-simge.ps1')
 
 function Yaz-Adim([string]$metin) { Write-Host "`n» $metin" -ForegroundColor Cyan }
 function Yaz-Bilgi([string]$metin) { Write-Host "  $metin" }
@@ -136,6 +137,31 @@ if (-not $TemaYok) {
     if (-not $Deneme) { Start-Process -FilePath $tema }
     Yaz-Tamam 'Bloom Glass teması (duvar kağıdı ve vurgu rengi)'
 }
+
+# ---------------------------------------------------------------- 4b. Klasör simgeleri
+Yaz-Adim 'Buzlu cam klasör simgeleri'
+if (-not $Deneme) {
+    # Simgeler herkesin okuyabileceği sabit bir yere kopyalanır.
+    New-Item -ItemType Directory -Force -Path $SimgeKlasoru | Out-Null
+    Copy-Item (Join-Path $kok 'simgeler\*.ico') $SimgeKlasoru -Force
+
+    # Önceki varsayılan klasör simgesini yedekle (yalnızca ilk seferde).
+    $kabukYedek = Join-Path $yedekKlasoru 'kabuk-simgeleri.reg'
+    $kabukYoktu = Join-Path $yedekKlasoru 'kabuk-simgeleri-yoktu.txt'
+    if (-not (Test-Path $kabukYedek) -and -not (Test-Path $kabukYoktu)) {
+        if (Test-Path $KabukSimgeleri) {
+            & reg.exe export 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons' $kabukYedek /y | Out-Null
+        } else {
+            Set-Content -Path $kabukYoktu -Value 'Shell Icons anahtarı kurulumdan önce yoktu.'
+        }
+    }
+    $klasorSimgesi = Join-Path $SimgeKlasoru 'klasor.ico'
+    New-Item -Path $KabukSimgeleri -Force | Out-Null
+    New-ItemProperty -Path $KabukSimgeleri -Name '3' -Value "$klasorSimgesi,0" -PropertyType String -Force | Out-Null
+    New-ItemProperty -Path $KabukSimgeleri -Name '4' -Value "$klasorSimgesi,0" -PropertyType String -Force | Out-Null
+    Update-SimgeOnbellegi
+}
+Yaz-Tamam 'Tüm klasörler buzlu cam (kategori klasörlerine masaustu\duzenle.ps1 renkli simge verir)'
 
 # ---------------------------------------------------------------- 5. Etkinleştir
 if (-not $Deneme -and $yol) {
